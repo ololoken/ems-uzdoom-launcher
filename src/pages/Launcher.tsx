@@ -34,7 +34,8 @@ import TerminalIcon from '../components/icons/TerminalIcon';
 import UploadIcon from '../components/icons/UploadIcon';
 import ZipIcon from '../components/icons/ZipIcon';
 import useConfig from '../hooks/useConfig';
-const brutalPack = 'https://storage.yandexcloud.net/yandex-games/uzdoom/BRUTAL_PACK_10.5.1.pk3'
+const brutalPack = 'https://gamesturch.in/uzdoom/BRUTAL_PACK_10.5.1.pk3'
+const brutalPackFallback = 'https://storage.yandexcloud.net/yandex-games/uzdoom/BRUTAL_PACK_10.5.1.pk3'
 
 
 import uzdoomAshesConfig from '../assets/module/uzdoom.ini';
@@ -212,6 +213,10 @@ export default () => {
             return new Blob(chunks);
           }),
         fetch(brutalPack)
+          .catch((e) => {
+            console.warn('Failed to fetch, using fallback', e);
+            return fetch(brutalPackFallback);
+          })
           .then(res=> res.arrayBuffer())
           .then(buff => instance.FS.writeFile(`${instance.ENV.HOME}/BRUTAL_PACK_10.5.1.pk3`, new Uint8Array(buff), { encoding: 'binary' }))])
         .then(([blob]) => zipInputReader(`${instance.ENV.HOME}`, instance, blob))
